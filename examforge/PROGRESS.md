@@ -1,27 +1,34 @@
 # ExamForge AI progress
 
-Current phase: 2 (partly done). Data schema is version 2; old version 1 data loads and gains `questions: []`.
+Current phase: 2 done except direct AI mode. Schema version 2 (v1 data migrates). Materials live in IndexedDB (`examforge-idb`), everything else in localStorage key `examforge:data:v1`.
 
 ## Done
-- Phase 1 and 1.1: shell, modules, dashboard from real data, settings, export/import/reset, localStorage.
-- Question Bank: manual create/edit/delete, JSON import/export with validation, duplicate detection, search and filters, bulk select and delete, explanations, sources, rubrics.
-- Question Generator (manual AI mode): prompt builder with injection guard and privacy note, JSON reply import.
-- Questions are included in Settings export/import/reset.
+- Phase 1/1.1: shell, modules, real-data dashboard, settings, export/import/reset.
+- Question Bank, Question Generator (manual AI mode, prompt-injection guard, privacy note).
+- Study Materials: drag and drop, multi-file, PDF/DOCX/PPTX/TXT/MD/ZIP extraction, IndexedDB storage, module/week/topic, search, filter, preview, rename, delete, per-file error reporting, scanned-PDF detection.
+- Generator can use selected materials as the source.
+- Security: ZIP limits (40 files, 40 MB expanded, no nested), 15 MB file cap, text capped at 500k chars, content rendered as text only.
+- Dependencies: Next 16.4.6, React 19, Recharts 3, lucide-react 1.x. `npm audit --omit=dev`: 0 vulnerabilities.
 
-## Remaining
-- Phase 2: Study Materials (IndexedDB, PDF/DOCX/PPTX/TXT/ZIP extraction, previews), generator reading selected materials, week/lesson/topic organisation, direct AI provider architecture and server route with rate limiting.
-- Phase 3: exam builder, exam player (timer, resume, flags), marking (MCQ/MRQ/TF/fill, self-assessment, manual AI marking), results, history.
-- Phase 4: flashcards, adaptive learning, AI tutor, analytics, study planner.
-- Phase 5: IndexedDB migration for large data, optional Supabase, security review, final checklist.
-- Still placeholders: Study Materials, Mock Examinations, Flashcards, AI Tutor, Performance Analytics, Exam History.
+## Remaining (in priority order)
+4. Practice mode.
+5. Mock exam builder, timer, resume, marking (MCQ/MRQ/TF/fill, self-assessment, manual AI marking), results.
+6. Exam history and analytics.
+7. Flashcards and spaced repetition.
+8. AI tutor (manual workflow) and study planner.
+9. Direct AI providers (server route, rate limit) and optional Supabase.
+10. Remaining hardening, materials in backup, schema migration for IndexedDB.
+Sidebar items still marked "Soon": Mock Examinations, Exam History, Flashcards, AI Tutor, Performance Analytics.
 
 ## Known issues
-- Questions live in localStorage (about 5 MB shared limit) until the IndexedDB move.
+- Questions share the ~5 MB localStorage limit.
+- Materials are not in the JSON backup and are not removed by Reset all data.
+- OCR for scanned PDFs is not supported.
+- Recharts 3 and lucide 1.x upgrade built cleanly but charts were not checked in a browser.
 
-## Testing (final review)
-- Passed: tsc, production build, 14 logic tests (v1 to v2 migration, validation, question import and dedupe, prompt builder).
-- Not done: browser tests of persistence, forms, drag and drop, responsive layout. Nothing for timers, marking, extraction or flashcards because those are not built.
-- Dependencies: Next 14.2.35 (latest 14.x). npm audit still flags the Next 14 line and a bundled PostCSS; the fix is Next 16 with React 19, a breaking upgrade not yet attempted.
+## Testing
+- `npm test`: 14 data tests and 11 extraction tests pass (DOCX, PPTX, TXT, PDF, ZIP, ZIP limits, corrupt and unsupported files). `tsc` and `next build` pass.
+- Not tested in a browser: drag and drop, IndexedDB persistence across refresh, forms, responsive layout, Vercel deploy on the new Next version.
 
 ## Next step
-Study Materials with IndexedDB and TXT/DOCX/PPTX extraction (jszip), then ZIP and PDF (pdfjs-dist).
+Practice mode on top of the question bank, then the exam builder and marking engine.

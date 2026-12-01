@@ -2,10 +2,13 @@
 import { useState } from "react";
 import { Copy, Import } from "lucide-react";
 import { useStore } from "@/lib/store";
+import { useMaterials } from "@/lib/materials";
 import { QTYPES, DIFFS, buildPrompt, parseImport, type QType, type Diff } from "@/lib/questions";
 
 export default function Generator() {
   const { ready, data, update } = useStore();
+  const mats = useMaterials();
+  const [picked, setPicked] = useState<string[]>([]);
   const [moduleId, setModuleId] = useState("");
   const [topic, setTopic] = useState("");
   const [source, setSource] = useState("");
@@ -18,6 +21,10 @@ export default function Generator() {
   const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
   if (!ready) return <div className="h-64 animate-pulse rounded-lg bg-line/40" />;
 
+  const useMats = () => {
+    const txt = mats.items.filter(m => picked.includes(m.id)).map(m => `[Source: ${m.name}${m.week ? ", " + m.week : ""}]\n${m.text}`).join("\n\n");
+    setSource(txt.slice(0, 20000)); setMsg(txt.length > 20000 ? { ok: true, text: "Selected material was cut to 20,000 characters. Pick fewer or smaller documents for full coverage." } : null);
+  };
   const make = () => {
     if (!source.trim()) return setMsg({ ok: false, text: "Paste some study material first." });
     if (!types.length) return setMsg({ ok: false, text: "Pick at least one question type." });
@@ -45,6 +52,9 @@ export default function Generator() {
             <option value="">No module</option>{data.modules.map(m => <option key={m.id} value={m.id}>{m.code} {m.name}</option>)}</select>
           <input className="input" placeholder="Topic (optional)" maxLength={60} value={topic} onChange={e => setTopic(e.target.value)} />
         </div>
+        {mats.items.length > 0 && <div className="space-y-2 rounded-md border border-line p-3 text-sm"><p className="text-xs text-muted">Use your study materials</p>
+          <div className="max-h-40 space-y-1 overflow-auto">{mats.items.filter(m => !moduleId || m.moduleId === moduleId).map(m => <label key={m.id} className="flex items-center gap-2"><input type="checkbox" checked={picked.includes(m.id)} onChange={() => setPicked(p => p.includes(m.id) ? p.filter(x => x !== m.id) : [...p, m.id])} />{m.name}{m.week && <span className="text-muted"> ({m.week})</span>}</label>)}</div>
+          <button type="button" className="btn" disabled={!picked.length} onClick={useMats}>Use selected as source</button></div>}
         <textarea className="input" rows={8} placeholder="Paste your lecture notes or study material (up to 20,000 characters)" value={source} onChange={e => setSource(e.target.value)} />
         <div className="grid gap-3 sm:grid-cols-3">
           <label className="text-xs text-muted">Questions<input className="input mt-1" type="number" min={1} max={30} value={count} onChange={e => setCount(Math.min(30, Math.max(1, Number(e.target.value) || 1)))} /></label>
