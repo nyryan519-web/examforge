@@ -3,7 +3,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState } from "react";
 import { PanelLeft, Moon, Sun, Hammer } from "lucide-react";
-import { NAV } from "@/lib/nav";
+import { NAV, BUILT } from "@/lib/nav";
 
 export default function Shell({ children }: { children: React.ReactNode }) {
   const path = usePathname();
@@ -24,7 +24,7 @@ export default function Shell({ children }: { children: React.ReactNode }) {
             return (
               <Link key={slug} href={href} title={label}
                 className={`flex items-center gap-3 rounded-md px-2.5 py-2 text-sm ${active ? "bg-accent/10 font-medium text-accent" : "text-muted hover:bg-line/50 hover:text-fg"}`}>
-                <Icon size={16} className="shrink-0" />{open && <span className="truncate">{label}</span>}
+                <Icon size={16} className="shrink-0" />{open && <span className="truncate">{label}</span>}{open && !BUILT.has(slug) && <span className="ml-auto text-[10px] uppercase tracking-wide text-muted">Soon</span>}
               </Link>);
           })}
         </nav>

@@ -1,4 +1,5 @@
 import { LayoutDashboard, BookOpen, FileText, Sparkles, Timer, Layers, Bot, BarChart3, History, Settings, Library } from "lucide-react";
+export const BUILT = new Set(["", "modules", "generator", "question-bank", "settings"]);
 export const NAV = [
   { slug: "", label: "Overview", icon: LayoutDashboard, phase: 1 },
   { slug: "modules", label: "My Modules", icon: BookOpen, phase: 1 },

@@ -22,8 +22,8 @@ export default function Modules() {
     update(d => ({ ...d, modules: editing ? d.modules.map(m => m.id === editing ? { ...m, ...clean } : m) : [...d.modules, { id: crypto.randomUUID(), progress: 0, ...clean }] }));
     setShow(false); setEditing(null);
   };
-  const del = (m: Mod) => confirm(`Delete ${m.code} and its recorded exam results?`) &&
-    update(d => ({ ...d, modules: d.modules.filter(x => x.id !== m.id), exams: d.exams.filter(e => e.moduleId !== m.id) }));
+  const del = (m: Mod) => confirm(`Delete ${m.code} and its recorded exam results? Its questions stay in the bank.`) &&
+    update(d => ({ ...d, modules: d.modules.filter(x => x.id !== m.id), exams: d.exams.filter(e => e.moduleId !== m.id), questions: d.questions.map(q => q.moduleId === m.id ? { ...q, moduleId: "" } : q) }));
   const setProgress = (id: string, progress: number) => update(d => ({ ...d, modules: d.modules.map(m => m.id === id ? { ...m, progress } : m) }));
 
   return (

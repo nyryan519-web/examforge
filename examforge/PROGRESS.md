@@ -18,8 +18,10 @@ Current phase: 2 (partly done). Data schema is version 2; old version 1 data loa
 ## Known issues
 - Questions live in localStorage (about 5 MB shared limit) until the IndexedDB move.
 
-## Testing
-- tsc and next build run each turn. Not browser tested: persistence, import, forms.
+## Testing (final review)
+- Passed: tsc, production build, 14 logic tests (v1 to v2 migration, validation, question import and dedupe, prompt builder).
+- Not done: browser tests of persistence, forms, drag and drop, responsive layout. Nothing for timers, marking, extraction or flashcards because those are not built.
+- Dependencies: Next 14.2.35 (latest 14.x). npm audit still flags the Next 14 line and a bundled PostCSS; the fix is Next 16 with React 19, a breaking upgrade not yet attempted.
 
 ## Next step
 Study Materials with IndexedDB and TXT/DOCX/PPTX extraction (jszip), then ZIP and PDF (pdfjs-dist).

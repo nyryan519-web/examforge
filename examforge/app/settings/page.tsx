@@ -38,7 +38,7 @@ export default function Settings() {
 
   return (
     <div className="max-w-2xl space-y-6">
-      <div><h1 className="text-xl font-semibold">Settings</h1><p className="text-sm text-muted">{data.modules.length} modules, {data.exams.length} exam results stored in this browser.</p></div>
+      <div><h1 className="text-xl font-semibold">Settings</h1><p className="text-sm text-muted">{data.modules.length} modules, {data.exams.length} exam results, {data.questions.length} questions stored in this browser.</p></div>
       {saveFailed && <p className="card border-red-500/50 text-sm text-red-500">Your browser blocked saving. Changes will be lost on refresh. Check for private mode or full storage.</p>}
       <section className="card space-y-3"><h2 className="text-sm font-medium">Profile</h2>
         <input className="input" placeholder="Display name (optional)" maxLength={40} value={data.settings.displayName}
