@@ -2,6 +2,9 @@
 import { useRef, useState } from "react";
 import { Download, Upload, FlaskConical, Trash2 } from "lucide-react";
 import { useStore, validate, sampleData } from "@/lib/store";
+import { idbAll, idbPut, idbClear } from "@/lib/idb";
+import { cleanAttempts, cleanMaterials } from "@/lib/exam";
+import { cleanPractice } from "@/lib/practice";
 
 export default function Settings() {
   const { ready, data, saveFailed, update, replace, reset } = useStore();
@@ -9,8 +12,10 @@ export default function Settings() {
   const file = useRef<HTMLInputElement>(null);
   if (!ready) return <div className="h-64 animate-pulse rounded-lg bg-line/40" />;
 
-  const exportData = () => {
-    const url = URL.createObjectURL(new Blob([JSON.stringify(data, null, 2)], { type: "application/json" }));
+  const exportData = async () => {
+    let materials: unknown[] = [], attempts: unknown[] = [], practice: unknown[] = [];
+    try { materials = await idbAll("materials"); attempts = await idbAll("attempts"); practice = await idbAll("practice"); } catch { setMsg({ ok: false, text: "Could not read documents and exams from browser storage. The backup has settings, modules and questions only." }); }
+    const url = URL.createObjectURL(new Blob([JSON.stringify({ ...data, materials, attempts, practice }, null, 2)], { type: "application/json" }));
     const a = Object.assign(document.createElement("a"), { href: url, download: `examforge-backup-${new Date().toLocaleDateString("en-CA")}.json` });
     a.click(); URL.revokeObjectURL(url);
     setMsg({ ok: true, text: "Backup downloaded." });
@@ -19,10 +24,16 @@ export default function Settings() {
     if (!f) return;
     try {
       if (f.size > 2_000_000) throw new Error("File is larger than 2 MB.");
-      const v = validate(JSON.parse(await f.text()));
+      const raw = JSON.parse(await f.text());
+      const v = validate(raw);
       if (!v.ok) throw new Error(v.error);
       if (!confirm(`Replace your current data with ${v.data.modules.length} modules and ${v.data.exams.length} exams from this file?`)) return;
-      replace(v.data); setMsg({ ok: true, text: "Import complete." });
+      const x = raw as Record<string, unknown>, mats = cleanMaterials(x.materials), atts = cleanAttempts(x.attempts), prs = cleanPractice(x.practice);
+      await idbClear("materials"); await idbClear("attempts"); await idbClear("practice");
+      for (const p of prs) await idbPut(p, "practice");
+      for (const m of mats) await idbPut(m, "materials");
+      for (const a of atts) await idbPut(a, "attempts");
+      replace(v.data); setMsg({ ok: true, text: `Import complete, including ${mats.length} documents and ${atts.length} exams.` });
     } catch (e) {
       setMsg({ ok: false, text: e instanceof SyntaxError ? "File is not valid JSON." : e instanceof Error ? e.message : "Import failed." });
     } finally { if (file.current) file.current.value = ""; }
@@ -32,8 +43,8 @@ export default function Settings() {
     update(d => ({ ...d, modules: [...d.modules, ...s.modules], exams: [...d.exams, ...s.exams] }));
     setMsg({ ok: true, text: "Sample data added. Delete the sample modules or reset all data to remove it." });
   };
-  const doReset = () => {
-    if (confirm("Delete ALL modules, exam results and settings from this browser? This cannot be undone.")) { reset(); setMsg({ ok: true, text: "All data deleted." }); }
+  const doReset = async () => {
+    if (confirm("Delete ALL modules, exam results and settings from this browser? This cannot be undone.")) { try { await idbClear("materials"); await idbClear("attempts"); await idbClear("practice"); } catch { /* storage unavailable */ } reset(); setMsg({ ok: true, text: "All data deleted." }); }
   };
 
   return (

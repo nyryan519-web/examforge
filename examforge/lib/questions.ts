@@ -1,5 +1,6 @@
-export const QTYPES = { mcq: "Multiple choice", mrq: "Multiple response", tf: "True or false", short: "Short answer", fill: "Fill in the blank" } as const;
+export const QTYPES = { mcq: "Multiple choice", mrq: "Multiple response", tf: "True or false", short: "Short answer", fill: "Fill in the blank", scenario: "Scenario", case: "Case study", code: "Code interpretation", command: "Command interpretation" } as const;
 export type QType = keyof typeof QTYPES;
+export const isWritten = (t: QType) => ["short", "scenario", "case", "code", "command"].includes(t);
 export const DIFFS = ["beginner", "intermediate", "advanced"] as const;
 export type Diff = (typeof DIFFS)[number];
 export type Question = { id: string; moduleId: string; type: QType; difficulty: Diff; topic: string; text: string; options: string[]; answer: string[]; explanation: string; source: string; marks: number; rubric: string };
@@ -11,7 +12,7 @@ export const norm = (t: string) => t.toLowerCase().replace(/[^a-z0-9]+/g, " ").t
 export function cleanQuestion(raw: unknown): Question | string {
   if (!raw || typeof raw !== "object") return "not an object.";
   const r = raw as Record<string, unknown>;
-  if (typeof r.type !== "string" || !Object.keys(QTYPES).includes(r.type)) return "unknown type (use mcq, mrq, tf, short or fill).";
+  if (typeof r.type !== "string" || !Object.keys(QTYPES).includes(r.type)) return "unknown type (see the allowed types).";
   const type = r.type as QType;
   const text = s(r.text, 2000);
   if (!text) return "question text is empty.";
@@ -64,8 +65,8 @@ Allowed question types: ${o.types.map(t => `${t} (${QTYPES[t]})`).join(", ")}.
 Test understanding, application and analysis, not just recall. Give each question ${o.marks} mark(s). Do not repeat questions.
 
 Return ONLY a JSON array, no commentary. Each item:
-{"type":"mcq|mrq|tf|short|fill","difficulty":"beginner|intermediate|advanced","topic":"...","text":"...","options":["..."],"answer":["..."],"marks":${o.marks},"explanation":"...","source":"short quote or section name","rubric":"marking points for written answers"}
-Rules: mcq has exactly one answer, mrq has one or more. Both need 2 to 6 options and each answer must exactly match an option. tf uses "answer":["true"] or ["false"] with no options. short and fill: put the model answer, or accepted answers, in "answer" with no options. Use "____" for the blank in fill questions.
+{"type":"mcq|mrq|tf|fill|short|scenario|case|code|command","difficulty":"beginner|intermediate|advanced","topic":"...","text":"...","options":["..."],"answer":["..."],"marks":${o.marks},"explanation":"...","source":"short quote or section name","rubric":"marking points for written answers"}
+Rules: mcq has exactly one answer, mrq has one or more. Both need 2 to 6 options and each answer must exactly match an option. tf uses "answer":["true"] or ["false"] with no options. fill: put the accepted answers in "answer". short, scenario, case, code and command: put the model answer in "answer". None of these has options. Put code, logs or commands inside the question text between triple backticks. Never include real credentials. Use "____" for the blank in fill questions.
 
 <<<STUDY MATERIAL
 ${o.source.trim()}

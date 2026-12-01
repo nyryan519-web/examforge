@@ -39,7 +39,7 @@ export default function Materials() {
   return (
     <div className="space-y-6">
       <div><h1 className="text-xl font-semibold">Study Materials</h1>
-        <p className="text-sm text-muted">Files are read in your browser and stored in IndexedDB on this device. They are not uploaded anywhere. Materials are not part of the Settings JSON backup.</p></div>
+        <p className="text-sm text-muted">Files are read in your browser and stored in IndexedDB on this device. They are not uploaded anywhere. Materials are included in the Settings backup.</p></div>
       {error && <p className="card text-sm text-red-500">{error}</p>}
       <section className="card space-y-3">
         <div className="grid gap-2 sm:grid-cols-3">

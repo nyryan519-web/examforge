@@ -32,7 +32,7 @@ export default function Overview() {
           <p className="text-sm text-muted">Everything here comes from your own data, stored in this browser.</p></div>
         <div className="flex gap-2">
           <Link href="/generator" className="btn">Generate questions</Link>
-          <Link href="/question-bank" className="btn btn-primary">Question bank</Link></div>
+          <Link href="/mock-exams" className="btn btn-primary">Start exam</Link></div>
       </div>
       {!modules.length && (
         <div className="card text-sm"><p className="font-medium">Start by adding your first module</p>

@@ -4,7 +4,7 @@ Phase 1 of 5: app shell, dark/light mode, collapsible sidebar, dashboard, module
 
 ## Status
 Working: modules (name, code, description, colour, exam date, progress), dashboard computed from your data, JSON export/import/reset, optional sample data. Everything is stored in your browser's localStorage on that device only.
-Also working: Study Materials (IndexedDB), Question Bank and Question Generator (manual AI mode, no API key). See PROGRESS.md for what remains.
+Also working: Practice Mode, AI-assisted marking, Mock Examinations with marking and history, Study Materials (IndexedDB), Question Bank and Question Generator (manual AI mode, no API key). See PROGRESS.md for what remains.
 Not implemented: auth, Supabase, uploads, any AI feature, recording real exam results (Phase 3).
 
 ## Setup
