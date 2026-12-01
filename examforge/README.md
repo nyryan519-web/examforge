@@ -1,23 +1,20 @@
 # ExamForge AI
 
-Phase 1 of 5: app shell, dark/light mode, collapsible sidebar, overview dashboard, module CRUD.
+Phase 1 of 5: app shell, dark/light mode, collapsible sidebar, dashboard, modules, settings and data management.
 
 ## Status
-Working: navigation, theme toggle, charts, module create/edit/delete (in memory, resets on refresh).
-Not implemented: auth, Supabase, uploads, any AI feature. All data shown is demonstration data (`lib/demo.ts`).
+Working: modules (name, code, description, colour, exam date, progress), dashboard computed from your data, JSON export/import/reset, optional sample data. Everything is stored in your browser's localStorage on that device only.
+Not implemented: auth, Supabase, uploads, any AI feature, recording real exam results (Phase 3).
 
 ## Setup
 ```
 npm install
 npm run dev
 ```
-Open http://localhost:3000. Requires Node 18.17+.
-
-## Environment variables
-None yet. Phase 2 will add `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY` (server only) and `ANTHROPIC_API_KEY` (server only). Never expose the last two to the browser.
+Node 18.17+. No environment variables are needed yet.
 
 ## Deployment
-Push to GitHub and import into Vercel. Add env vars in project settings once they exist.
+Push to GitHub, import into Vercel (Hobby plan is fine). No paid services or databases are used.
 
 ## Roadmap
 2 uploads + DB + question generation, 3 mock exams + marking, 4 analytics + flashcards + tutor, 5 security hardening.
