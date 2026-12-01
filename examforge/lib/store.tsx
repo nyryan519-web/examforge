@@ -1,13 +1,14 @@
 "use client";
+import { cleanQuestion, type Question } from "./questions";
 import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
 
 export type Mod = { id: string; code: string; name: string; description: string; color: string; examDate: string; progress: number };
 export type Exam = { id: string; moduleId: string; date: string; score: number; questions: number; title: string };
-export type AppData = { version: 1; modules: Mod[]; exams: Exam[]; settings: { displayName: string } };
+export type AppData = { version: 2; modules: Mod[]; exams: Exam[]; questions: Question[]; settings: { displayName: string } };
 
 export const KEY = "examforge:data:v1";
 export const COLORS = ["#6366f1", "#0ea5e9", "#10b981", "#f59e0b", "#ef4444", "#ec4899", "#8b5cf6", "#64748b"];
-export const emptyData = (): AppData => ({ version: 1, modules: [], exams: [], settings: { displayName: "" } });
+export const emptyData = (): AppData => ({ version: 2, modules: [], exams: [], questions: [], settings: { displayName: "" } });
 
 const DATE = /^\d{4}-\d{2}-\d{2}$/;
 const text = (v: unknown, max: number) => (typeof v === "string" ? v.trim().slice(0, max) : "");
@@ -16,7 +17,7 @@ const fail = (error: string) => ({ ok: false as const, error });
 export function validate(raw: unknown): { ok: true; data: AppData } | { ok: false; error: string } {
   if (!raw || typeof raw !== "object") return fail("This is not a valid ExamForge backup.");
   const r = raw as Record<string, unknown>;
-  if (r.version !== undefined && r.version !== 1) return fail("Unsupported backup version.");
+  if (r.version !== undefined && r.version !== 1 && r.version !== 2) return fail("Unsupported backup version.");
   if (!Array.isArray(r.modules) || r.modules.length > 200) return fail("Modules are missing or there are more than 200.");
   const exams0 = r.exams === undefined ? [] : r.exams;
   if (!Array.isArray(exams0) || exams0.length > 5000) return fail("Exams are invalid or there are more than 5000.");
@@ -46,8 +47,17 @@ export function validate(raw: unknown): { ok: true; data: AppData } | { ok: fals
     const q = typeof e.questions === "number" && e.questions >= 0 && e.questions <= 1000 ? Math.round(e.questions) : 0;
     exams.push({ id: e.id, moduleId: e.moduleId, date: e.date, score: e.score, questions: q, title: text(e.title, 80) || "Practice exam" });
   }
+  const q0 = r.questions === undefined ? [] : r.questions;
+  if (!Array.isArray(q0) || q0.length > 5000) return fail("Questions are invalid or there are more than 5000.");
+  const questions: Question[] = [];
+  for (let i = 0; i < q0.length; i++) {
+    const q = cleanQuestion(q0[i]);
+    if (typeof q === "string") return fail(`Question ${i + 1}: ${q}`);
+    if (!ids.has(q.moduleId)) q.moduleId = "";
+    questions.push(q);
+  }
   const s = (r.settings ?? {}) as Record<string, unknown>;
-  return { ok: true, data: { version: 1, modules, exams, settings: { displayName: text(s.displayName, 40) } } };
+  return { ok: true, data: { version: 2, modules, exams, questions, settings: { displayName: text(s.displayName, 40) } } };
 }
 
 function load(): AppData {
@@ -69,7 +79,7 @@ export function sampleData(): AppData {
   ];
   const ex = (m: number, ago: number, score: number, questions: number, n: number): Exam =>
     ({ id: id(), moduleId: modules[m].id, date: day(-ago), score, questions, title: `Sample mock ${n}` });
-  return { version: 1, modules, settings: { displayName: "" },
+  return { version: 2, modules, questions: [], settings: { displayName: "" },
     exams: [ex(0, 35, 52, 20, 1), ex(1, 28, 61, 25, 2), ex(2, 21, 74, 20, 3), ex(0, 14, 63, 30, 4), ex(1, 7, 58, 25, 5), ex(2, 3, 81, 30, 6), ex(0, 1, 70, 30, 7)] };
 }
 
